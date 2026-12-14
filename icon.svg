@@ -1,7 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Session Rewind">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#111827"/>
-  <path d="M27 13a15 15 0 1 1-13.4 8.2" fill="none" stroke="#7DA2F7" stroke-width="5" stroke-linecap="round"/>
-  <path d="M12.5 9.5v12h12" fill="none" stroke="#7DA2F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M37 30h11a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H37a3 3 0 0 1-3-3V33a3 3 0 0 1 3-3z" fill="none" stroke="#E5E7EB" stroke-width="3"/>
-  <path d="M15 40h8M15 46h8M15 52h8" fill="none" stroke="#E5E7EB" stroke-width="3" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Session Rewind">
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Undo arc: the dominant subject, drawn to the plugin icon conventions. -->
+    <path d="M9.5 12.2A10 10 0 1 1 8.4 22" stroke="#7DA2F7" stroke-width="3.2"/>
+    <path d="M8.6 7.4v6.2h6.2" stroke="#7DA2F7" stroke-width="3.2"/>
+    <!-- One pencil, offset and smaller, so the pair reads as "edit or rewind". -->
+    <path d="M25.4 17.6l3.6 3.6" stroke="#E5E7EB" stroke-width="2.4"/>
+    <path d="M23.4 24.8l1.1-4 8-8a1.9 1.9 0 0 1 2.7 2.7l-8 8-3.8 1.3Z" stroke="#E5E7EB" stroke-width="2.4"/>
+  </g>
 </svg>

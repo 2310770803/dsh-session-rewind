@@ -214,9 +214,11 @@ assert.match(sourceText, /querySelector\('\[data-clock\]'\)/);
 assert.match(sourceText, /activeTurns/);
 assert.match(sourceText, /runEdit = async/);
 assert.match(sourceText, /message\.editTitle/);
-assert.match(sourceText, /const openPopover = \(anchor, seq, notice, turn/u);
-assert.match(sourceText, /runRewind\(seq, false, notice, turn\)/u);
-assert.match(sourceText, /runRewind\(seq, true, notice, turn\)/u);
+// One click has to act. A menu here read as a dead button and needed a second
+// click, so the rewind runs from the click handler and Shift adds file restore.
+assert.equal(sourceText.includes('openPopover'), false);
+assert.match(sourceText, /runRewind\(seq, event\.shiftKey === true, notice, turn\)/u);
+assert.match(sourceText, /pointer-events:auto/u);
 assert.equal(sourceText.includes('conversation.session.header.actions'), false);
 //#endregion
 
