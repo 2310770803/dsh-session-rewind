@@ -53,11 +53,11 @@
       "versions": [
         {
           "version": "1.7.0",
-          "publishTimestamp": 1793868147,
+          "publishTimestamp": 1797236392,
           "source": {
             "type": "git",
             "url": "https://github.com/2310770803/dsh-session-rewind",
-            "commit": "7f66f925ec8906d600649e58959b78955bad374c"
+            "commit": "672e8371210f111af4f0e4408a84a3184d4933fe"
           }
         }
       ]
