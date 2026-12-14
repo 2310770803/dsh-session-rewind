@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="Session Rewind">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Undo arc: the dominant subject, drawn to the plugin icon conventions. -->
-    <path d="M9.5 12.2A10 10 0 1 1 8.4 22" stroke="#7DA2F7" stroke-width="3.2"/>
-    <path d="M8.6 7.4v6.2h6.2" stroke="#7DA2F7" stroke-width="3.2"/>
-    <!-- One pencil, offset and smaller, so the pair reads as "edit or rewind". -->
-    <path d="M25.4 17.6l3.6 3.6" stroke="#E5E7EB" stroke-width="2.4"/>
-    <path d="M23.4 24.8l1.1-4 8-8a1.9 1.9 0 0 1 2.7 2.7l-8 8-3.8 1.3Z" stroke="#E5E7EB" stroke-width="2.4"/>
+  <g fill="none" stroke="#7DA2F7" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <!-- One dominant subject: an undo arrow that turns back and hooks down, the
+         same gesture the control adds to a message row. -->
+    <path d="M9.9 16.4h9.5a7 7 0 0 1 7 7v1.4"/>
+    <path d="m15.1 11.2-5.4 5.2 5.4 5.2"/>
   </g>
 </svg>
