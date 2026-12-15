@@ -201,12 +201,22 @@ export async function executeInPlace({
     hidden = plan.surfaceStart;
   }
 
+  // The live snapshot already holds the marker we just appended, so the turn set
+  // is computed from memory. Going through `readEvents` first would hit the
+  // durable store (a disk read of the compressed log) on every single click.
   let hiddenTurns = [];
   try {
-    const after = typeof readEvents === 'function' ? await readEvents(sessionId) : [];
-    hiddenTurns = [...withdrawnTurns(after)];
+    const live = typeof session.snapshotEvents === 'function' ? session.snapshotEvents() : [];
+    hiddenTurns = [...withdrawnTurns(live)];
   } catch {
-    /* the cut still applied; the client falls back to hiding from plan.turn */
+    hiddenTurns = [];
+  }
+  if (hiddenTurns.length === 0 && typeof readEvents === 'function') {
+    try {
+      hiddenTurns = [...withdrawnTurns(await readEvents(sessionId))];
+    } catch {
+      /* the cut still applied; the client falls back to hiding from plan.turn */
+    }
   }
 
   return {

@@ -431,6 +431,14 @@ export function apply(ctx) {
       };
 
       /** Restore every archived Turn at or after `fromTurn` (newest first). */
+      /**
+       * Restore every archived Turn at or after `fromTurn`.
+       *
+       * Files are restored with a small bounded pool: restoring a Turn with many
+       * files used to await each one in series, which is what made a rewind with
+       * file changes feel slow. The order of results does not matter (each file is
+       * independent), and the pool keeps the fs service from being flooded.
+       */
       const restoreTurns = async (sessionId, fromTurn) => {
         const fsService = serviceOf(scope, ctx, 'fs');
         if (fsService === undefined) return undefined;
@@ -444,10 +452,12 @@ export function apply(ctx) {
           }
         };
         const summary = { restored: 0, deleted: 0, failed: 0, skipped: 0, turns: [] };
-        let turn = Number.isInteger(fromTurn) ? fromTurn : undefined;
-        if (turn === undefined) return summary;
-        // The archive is keyed by turn; scan forward until a turn has no record.
-        for (let current = turn; current < turn + 400; current += 1) {
+        const first = Number.isInteger(fromTurn) ? fromTurn : undefined;
+        if (first === undefined) return summary;
+
+        // Collect first, restore concurrently afterwards.
+        const tasks = [];
+        for (let current = first; current < first + 400; current += 1) {
           let entry = null;
           try {
             entry = await archive.get(sessionId, current);
@@ -455,6 +465,7 @@ export function apply(ctx) {
             entry = null;
           }
           if (entry === null) continue;
+          summary.turns.push(current);
           const context = {
             workspaceRoot: typeof entry.cwd === 'string' && entry.cwd !== '' ? entry.cwd : undefined,
             sessionId,
@@ -464,6 +475,17 @@ export function apply(ctx) {
               summary.skipped += 1;
               continue;
             }
+            tasks.push({ file, context });
+          }
+        }
+
+        let cursor = 0;
+        const worker = async () => {
+          for (;;) {
+            const index = cursor;
+            cursor += 1;
+            if (index >= tasks.length) return;
+            const { file, context } = tasks[index];
             try {
               const outcome = await restoreOne({ fsService, archive, file, ...context, syncObservation });
               if (outcome.status === 'restored') summary.restored += 1;
@@ -474,8 +496,9 @@ export function apply(ctx) {
               summary.failed += 1;
             }
           }
-          summary.turns.push(current);
-        }
+        };
+        const width = Math.min(4, tasks.length);
+        await Promise.all(Array.from({ length: width }, () => worker()));
         return summary;
       };
 
