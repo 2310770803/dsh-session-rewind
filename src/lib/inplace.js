@@ -237,25 +237,24 @@ export async function executeEdit({ ctx, sessionId, seq, activeTurn, readEvents,
   // Editing is a replacement, not a second prompt: the same append-only surface
   // replace as rewind, without file restore. Only a Turn that is still open needs
   // cancelling; an already-ended (stopped) Turn is edited without touching the
-  // generation that may currently be running in another Turn.
-  const turnOfSeq = await turnAtSeq(sessionId, seq, readEvents);
+  // generation that may currently be running in another Turn. The turn number
+  // comes from the same live snapshot used by describeInPlace; do not read the
+  // durable session log just to decide whether cancellation is needed.
+  const session = liveAgentOf(ctx, sessionId)?.session;
+  const events = typeof session?.snapshotEvents === 'function' ? session.snapshotEvents() : [];
+  const turnOfSeq = turnAtSeq(events, seq);
   const ownsRunningTurn = Number.isInteger(activeTurn) && Number.isInteger(turnOfSeq)
     ? activeTurn === turnOfSeq
     : Number.isInteger(activeTurn) === false;
   return executeInPlace({ ctx, sessionId, seq, restoreTurns: undefined, readEvents, cancel: ownsRunningTurn, timeoutMs });
 }
 
-/** The Turn number that contains `seq`, read from the committed log. */
-async function turnAtSeq(sessionId, seq, readEvents) {
-  try {
-    const events = typeof readEvents === 'function' ? await readEvents(sessionId) : [];
-    let inside = null;
-    for (const event of events) {
-      if (event?.seq > seq) break;
-      if (event?.type === 'turn/start' && Number.isInteger(event.data?.turn)) inside = event.data.turn;
-    }
-    return inside;
-  } catch {
-    return null;
+/** The Turn number that contains `seq`, from the already-live in-memory snapshot. */
+function turnAtSeq(events, seq) {
+  let inside = null;
+  for (const event of events) {
+    if (event?.seq > seq) break;
+    if (event?.type === 'turn/start' && Number.isInteger(event.data?.turn)) inside = event.data.turn;
   }
+  return inside;
 }

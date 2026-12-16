@@ -154,6 +154,7 @@ function parseIndex(raw) {
  *   directory: string,
  *   record: (input: { sessionId: string, turn: number, cwd?: string, absolute: string, displayPath: string }) => Promise<CapturedFile | null>,
  *   get: (sessionId: string, turn: number) => Promise<object | null>,
+ *   listFrom: (sessionId: string, fromTurn: number, limit?: number) => Promise<object[]>,
  *   markRestored: (sessionId: string, turn: number) => Promise<void>,
  *   readBlob: (name: string | null) => Promise<Buffer | null>,
  *   close: () => Promise<void>,
@@ -362,6 +363,17 @@ export function createArchive({
       return state.turns[turnKey(sessionId, turn)] ?? null;
     },
 
+    /** Batch-read one Session's archived Turns; results are newest first. */
+    async listFrom(sessionId, fromTurn = 0, limit = MAX_TURNS) {
+      if (closed || typeof sessionId !== 'string' || sessionId === '') return [];
+      const state = await load();
+      return Object.values(state.turns)
+        .filter((entry) => entry.sessionId === sessionId && entry.turn >= fromTurn)
+        .sort((left, right) => right.turn - left.turn)
+        .slice(0, Math.max(0, limit));
+    },
+
+    /** Read a session's archived turns in one index lookup, newest first. */
     /** Read-only totals for diagnostics. */
     async stats() {
       if (closed) return { turns: 0, files: 0 };

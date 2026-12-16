@@ -51,7 +51,9 @@ const result = await executeEdit({
   ctx,
   sessionId: 'session-edit',
   seq: 2,
-  readEvents: async () => events,
+  readEvents: async () => {
+    throw new Error('edit should not read the persistent event store');
+  },
   timeoutMs: 100,
 });
 

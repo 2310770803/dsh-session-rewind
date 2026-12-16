@@ -182,6 +182,8 @@ assert.equal(isInsideGitMetadata(join(workDir, 'src', 'app.js')), false);
 
 const entry = await archive.get(sessionId, 1);
 assert.equal(entry.files.length, 3);
+assert.deepEqual((await archive.listFrom(sessionId, 0, 10)).map((turn) => turn.turn), [1]);
+assert.deepEqual(await archive.listFrom('nobody', 0, 10), []);
 assert.deepEqual(await archive.readBlob(capturedExisting.blob), Buffer.from('const before = 1;\n'));
 assert.deepEqual(await archive.readBlob(capturedBinary.blob), Buffer.from([0, 1, 2, 255, 0]));
 assert.equal(await archive.readBlob('../../etc/passwd'), null);

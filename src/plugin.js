@@ -455,17 +455,17 @@ export function apply(ctx) {
         const first = Number.isInteger(fromTurn) ? fromTurn : undefined;
         if (first === undefined) return summary;
 
-        // Collect first, restore concurrently afterwards.
+        // The archive index is already in memory; select all archived turns in
+        // one lookup instead of probing 400 possible turn numbers from disk.
         const tasks = [];
-        for (let current = first; current < first + 400; current += 1) {
-          let entry = null;
-          try {
-            entry = await archive.get(sessionId, current);
-          } catch {
-            entry = null;
-          }
-          if (entry === null) continue;
-          summary.turns.push(current);
+        let entries = [];
+        try {
+          entries = await archive.listFrom(sessionId, first, 400);
+        } catch {
+          entries = [];
+        }
+        for (const entry of entries) {
+          summary.turns.push(entry.turn);
           const context = {
             workspaceRoot: typeof entry.cwd === 'string' && entry.cwd !== '' ? entry.cwd : undefined,
             sessionId,
@@ -533,11 +533,14 @@ export function apply(ctx) {
 
       /**
        * Every finished Turn of one Session, newest first, as a rewind target.
-       * A candidate needs a committed `turn/end` seq because that is the boundary
-       * `sessions.fork` accepts.
+       * The live Session snapshot and one archive index scan avoid a durable log
+       * read plus one index read per candidate on each UI refresh.
        */
       const listTurns = async (sessionId, limit) => {
-        const events = await readEvents(ctx, sessionId);
+        const session = liveSession(sessionId);
+        const events = typeof session?.snapshotEvents === 'function'
+          ? session.snapshotEvents()
+          : await readEvents(ctx, sessionId);
         const ends = [];
         for (const event of events) {
           if (!isRecord(event)) continue;
@@ -547,14 +550,16 @@ export function apply(ctx) {
           ends.push({ turn, seq: typeof event.seq === 'number' ? event.seq : null, reason: event.data?.reason?.kind });
         }
         const candidates = [];
+        let archived = [];
+        try {
+          archived = await archive.listFrom(sessionId, 0, 400);
+        } catch {
+          /* the archive is optional here */
+        }
+        const archiveByTurn = new Map(archived.map((entry) => [entry.turn, entry]));
         for (const end of ends.reverse()) {
           if (candidates.length >= limit) break;
-          let entry = null;
-          try {
-            entry = await archive.get(sessionId, end.turn);
-          } catch {
-            /* the archive is optional here */
-          }
+          const entry = archiveByTurn.get(end.turn);
           const files = Array.isArray(entry?.files) ? entry.files : [];
           const userMessage = userMessageOf(events, end.turn);
           candidates.push({
