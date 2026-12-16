@@ -8,6 +8,22 @@
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-16
+
+**发布修正：补齐 Release 说明。**
+
+- 1.9.0 已由 OIDC 成功发布到 npm；GitHub Release workflow 因缺少 CHANGELOG 小节而未生成 Release 及 tarball。
+- 本版不含功能改动，用于补齐可下载的 GitHub Release 与 `latest` tarball。
+
+## [1.9.0] - 2026-12-16
+
+**性能：候选查找和编辑路径复用内存数据，文件恢复批量取档并发执行。**
+
+- archive 增加 `listFrom`：恢复路径不再逐个探测最多 400 个可能为空的 turn key，候选刷新也不再逐项调用 `archive.get`。
+- 候选列表优先使用 live Session snapshot，并用一次 archive index 查询统计文件。
+- 铅笔编辑的目标 turn 直接从 live snapshot 判定，不再先读持久化日志后又读取 snapshot。
+- `edit-smoke` 断言编辑不调用持久化 `readEvents`；`selftest` 覆盖 `listFrom`。
+
 ## [1.8.0] - 2026-12-15
 
 **流畅性：回退请求少一次落盘读取，文件恢复并发执行，点击即时反馈。**
